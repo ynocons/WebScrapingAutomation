@@ -1,0 +1,5 @@
+
+FUNCTION Subflow_ShowFailedMessage GLOBAL
+    ERROR => LastError
+    Display.ShowMessageDialog.ShowMessage Title: $'''Automation Error!''' Message: LastError Icon: Display.Icon.ErrorIcon Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: False ButtonPressed=> ButtonPressed
+END FUNCTION

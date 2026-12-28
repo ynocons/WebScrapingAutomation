@@ -1,0 +1,35 @@
+
+FUNCTION Subflow_EmailExcel GLOBAL
+    Outlook.Launch Instance=> OutlookInstance
+    ON ERROR
+        CALL Subflow_ShowFailedMessage
+        THROW ERROR
+    END
+    SET intROWEmailGameListCount TO intGameListRowLoopCount
+    SET strHTMLHeaderFinal TO HTMLHeader
+    SET strEmailBody TO $'''%''%'''
+    LOOP EmailLoopIndex FROM 1 TO intROWEmailGameListCount STEP 1
+        Excel.ReadFromExcel.ReadCell Instance: ExcelInstance StartColumn: 1 StartRow: EmailLoopIndex GetCellContentsMode: Excel.GetCellContentsMode.TypedValues CellValue=> strGame
+        IF IsNotEmpty(strGame) THEN
+            Excel.ReadFromExcel.ReadCell Instance: ExcelInstance StartColumn: 2 StartRow: EmailLoopIndex GetCellContentsMode: Excel.GetCellContentsMode.TypedValues CellValue=> strGame2
+            SET strEmailBody TO $'''%strEmailBody%
+<tr>
+    <td style=\"padding:10px;border-bottom:1px solid #e5e7eb;\">
+        %strGame%
+    </td>
+
+    <td style=\"padding:10px;border-bottom:1px solid #e5e7eb;text-align:right;color:#16a34a;font-weight:bold;\">
+        ₱ %strGame2%
+    </td>
+</tr>'''
+        END
+    END
+    SET strEmailFinal TO $'''%strHTMLHeaderFinal%
+%strEmailBody%
+</table>'''
+    Outlook.SendEmailThroughOutlook.SendEmail Instance: OutlookInstance Account: strFromEmail SendTo: strToEmail Subject: $'''Discounted Game List''' Body: strEmailFinal IsBodyHtml: True IsDraft: False
+    ON ERROR
+        CALL Subflow_ShowFailedMessage
+        THROW ERROR
+    END
+END FUNCTION
