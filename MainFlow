@@ -1,0 +1,60 @@
+
+FUNCTION Main_copy GLOBAL
+    @@statistics_Input_Text: '3'
+@@statistics_Input_Number: '1'
+@@statistics_Action_Submit: '1'
+Display.ShowCustomDialog CardTemplateJson: '''{
+  \"type\": \"AdaptiveCard\",
+  \"version\": \"1.4\",
+  \"id\": \"AdaptiveCard\",
+  \"body\": [
+    {
+      \"type\": \"Input.Text\",
+      \"id\": \"fldAmount\",
+      \"regex\": \"${fldAmount_Regex}\",
+      \"isRequired\": true,
+      \"label\": \"${fldAmount_Label}\",
+      \"errorMessage\": \"${fldAmount_ErrorMessage}\"
+    },
+    {
+      \"type\": \"Input.Text\",
+      \"id\": \"strToEmail\",
+      \"isRequired\": true,
+      \"label\": \"${strToEmail_Label}\"
+    },
+    {
+      \"type\": \"Input.Text\",
+      \"id\": \"strFromEmail\",
+      \"isRequired\": true,
+      \"label\": \"${strFromEmail_Label}\"
+    },
+    {
+      \"type\": \"Input.Number\",
+      \"id\": \"intPagesToProcess\",
+      \"label\": \"${intPagesToProcess_Label}\"
+    }
+  ],
+  \"actions\": [
+    {
+      \"type\": \"Action.Submit\",
+      \"id\": \"btnStart\",
+      \"title\": \"${btnStart_Title}\"
+    }
+  ]
+}''' CustomFormData=> CustomFormData ButtonPressed=> ButtonPressed @fldAmount_Label: $'''Enter Max Amount''' @fldAmount_ErrorMessage: $'''Invalid Amount''' @fldAmount_Regex: $'''\\d+''' @strToEmail_Label: $'''To Email''' @strFromEmail_Label: $'''From Email''' @intPagesToProcess_Label: $'''How many pages will I check? ''' @btnStart_Title: $'''Start'''
+    SET strAmount TO CustomFormData['fldAmount']
+    SET strToEmail TO CustomFormData['strToEmail']
+    SET strFromEmail TO CustomFormData['strFromEmail']
+    SET intPagesToProcess TO CustomFormData['intPagesToProcess']
+    Text.ToNumber Text: intPagesToProcess Number=> intPagesToProcess
+    WebAutomation.LaunchEdge.LaunchEdgeCloseDialog Url: URLPath ClearCache: False ClearCookies: False WindowState: WebAutomation.BrowserWindowState.Maximized WaitForPageToLoadTimeout: 30 Timeout: 30 PiPUserDataFolderMode: WebAutomation.PiPUserDataFolderModeEnum.AutomaticProfile TargetDesktop: $'''{\"DisplayName\":\"Local computer\",\"Route\":{\"ServerType\":\"Local\",\"ServerAddress\":\"\"},\"DesktopType\":\"local\"}''' BrowserInstance=> EdgeBrowser
+ON ERROR
+    SET output_FailedMessage TO $'''output_FailedMessage'''
+    CALL Subflow_ShowFailedMessage
+    THROW ERROR
+END
+    CALL Subflow_WaitForLaunchBrowser output_FailedMessage=> output_FailedMessage2
+    CALL Subflow_GetPageDetails
+    CALL Subflow_EmailExcel
+    WebAutomation.CloseWebBrowser BrowserInstance: EdgeBrowser
+END FUNCTION
